@@ -125,9 +125,10 @@ layout; they do not test writing to the destination filesystem.
 `_flux_style.py` owns appearance definitions, defaults and value parsers; the CLI
 derives appearance flags from those definitions. `_flux_metadata.py` owns capture
 time selection, `_flux_render.py` owns the shared geometry/layout/renderer, and
-`_flux_files.py` owns input expansion and output safety. Console messages reuse
-`_cli_common.py`. The entry point and helpers follow the existing script-installation
-mechanism in `setup.py`.
+`_flux_files.py` owns input expansion and output safety. `_photo_cli.py` shares
+batch processing with `guaranteear.py` and uses `_cli_common.py` for console messages.
+The entry points and helpers follow the existing script-installation mechanism
+in `setup.py`.
 
 Run the isolated fixture checks with:
 
@@ -135,3 +136,33 @@ Run the isolated fixture checks with:
 python -m unittest discover -s tests -p 'test_fluxcapacitor.py' -v
 ```
 
+## Aspect-ratio bands
+
+`guaranteear.py` centers JPEG and PNG photos on a larger canvas with a default
+aspect ratio of 4:5. It adds bands
+on the left and right or above and below, keeping the source image at its
+original size after EXIF orientation correction. The adjusted dimension rounds
+to the nearest whole pixel. When there is an odd pixel of padding, it goes on
+the right or bottom.
+
+Install the `photos` extra as shown above. The installed command is
+`guaranteear.py`.
+
+```bash
+./aleatools/scripts/guaranteear.py 'photos/*.jpg' --aspect-ratio 16:9
+./aleatools/scripts/guaranteear.py photo.png --color ffffff
+./aleatools/scripts/guaranteear.py photo.png -r 1:1 --band edge -o square/
+```
+
+Solid bands default to black (`000000`). `--color` accepts six RGB hex digits
+with an optional `#`, which should be quoted in the shell (`'#ffffff'`).
+`--band edge` copies each complete edge row or column outward, preserving each
+pixel's color and PNG alpha. The edge follows a one-dimensional cellular
+automaton with an identity rule. Each new line uses the previous line as input,
+and future rules can be registered in `_aspect_bands.py`.
+
+`photo.png` produces `photo_guaranteear.png` beside the original. The suffix
+follows the script's filename stem. The command shares
+Flux Capacitor's wildcard handling, `--prefix`, `-o`, `--quality`, overwrite
+prompts, and atomic writes. Use `--dry-run` to see output paths and dimensions
+without writing files.

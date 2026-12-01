@@ -216,7 +216,10 @@ def render_stamp(layout, style):
 
 
 def stamp_photo(photo, timestamp, style):
-    layout = layout_stamp(photo.size, timestamp, style)
+    return apply_stamp(photo, layout_stamp(photo.size, timestamp, style), style)
+
+
+def apply_stamp(photo, layout, style):
     result = photo.convert('RGBA')
     result.alpha_composite(render_stamp(layout, style), layout.origin)
     return result

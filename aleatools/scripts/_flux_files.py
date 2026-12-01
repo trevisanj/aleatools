@@ -11,6 +11,7 @@ from PIL import ExifTags, Image, ImageOps, PngImagePlugin
 
 
 SUPPORTED_FORMATS = ('JPEG', 'PNG')
+FLUX_SUFFIX = '_flux'
 COMMON_METADATA = ('icc_profile', 'dpi')
 JPEG_METADATA = ('comment', 'xmp')
 # Pillow exposes these PNG color chunks as parsed numeric values.
@@ -23,13 +24,13 @@ class PhotoJob:
     destination: Path
 
 
-def output_filename(filename, prefix):
-    """Insert the stamp suffix before the original extension."""
+def output_filename(filename, prefix, suffix=FLUX_SUFFIX):
+    """Insert the suffix before the original extension."""
     name = Path(filename)
-    return f'{prefix}{name.stem}_flux{name.suffix}'
+    return f'{prefix}{name.stem}{suffix}{name.suffix}'
 
 
-def plan_jobs(patterns, output_directory, prefix):
+def plan_jobs(patterns, output_directory, prefix, *, suffix=FLUX_SUFFIX):
     """Resolve every path once and reject an ambiguous batch before writing."""
     if prefix and (Path(prefix).name != prefix or '/' in prefix or '\\' in prefix or prefix in ('.', '..')):
         raise ValueError('--prefix must be a filename prefix, not a path')
@@ -51,7 +52,7 @@ def plan_jobs(patterns, output_directory, prefix):
     destinations = set()
     for source, input_path in sources.items():
         root = override_root if override_root is not None else input_path.parent.resolve()
-        destination = root / output_filename(input_path.name, prefix)
+        destination = root / output_filename(input_path.name, prefix, suffix)
         if destination.is_symlink() or not destination.resolve().is_relative_to(root):
             raise ValueError(f'unsafe output path: {destination}')
         if destination in sources:
