@@ -166,3 +166,20 @@ follows the script's filename stem. The command shares
 Flux Capacitor's wildcard handling, `--prefix`, `-o`, `--quality`, overwrite
 prompts, and atomic writes. Use `--dry-run` to see output paths and dimensions
 without writing files.
+
+## White noise backgrounds
+
+`whitenoise.py` fills transparent PNG backgrounds with grayscale noise from the
+Poço Azul collage generator. It preserves opaque pixels and blends the noise
+through partial transparency. It writes an opaque RGB PNG. JPEGs and PNGs with
+no fully or partially transparent pixels produce per-file errors.
+
+```bash
+./aleatools/scripts/whitenoise.py photo.png
+./aleatools/scripts/whitenoise.py 'photos/*.png' -o filled/ --pixel-size 4 --noise-bits 3 --brightness 0.8
+```
+
+`photo.png` produces `photo_whitenoise.png` beside the source. Like
+`guaranteear.py`, the command supports multiple filenames, quoted wildcards,
+`--prefix`, `-o`, overwrite prompts, and `--dry-run`.
+Run `./aleatools/scripts/whitenoise.py --help` for the noise settings and defaults.

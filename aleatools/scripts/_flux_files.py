@@ -66,11 +66,11 @@ def plan_jobs(patterns, output_directory, prefix, *, suffix=FLUX_SUFFIX):
     return tuple(jobs)
 
 
-def open_photo(path):
+def open_photo(path, *, formats=SUPPORTED_FORMATS):
     """Return an independent, oriented image and its original container format."""
     with Image.open(path) as source:
-        if source.format not in SUPPORTED_FORMATS:
-            raise ValueError(f'unsupported format {source.format}; supported formats: {", ".join(SUPPORTED_FORMATS)}')
+        if source.format not in formats:
+            raise ValueError(f'unsupported format {source.format}; supported formats: {", ".join(formats)}')
         if getattr(source, 'n_frames', 1) != 1:
             raise ValueError('animated or multi-frame photos are not supported')
         if source.mode not in ('RGB', 'RGBA', 'L', 'LA', 'P', '1'):
